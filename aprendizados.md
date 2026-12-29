@@ -30,3 +30,5 @@
 - Final: "escreva amém" / "envie para alguém" / sem pedido
 
 ## Diário
+- 28/12: o dono não pôde informar as cenas dos fixados. Seguir sem isso, não esperar resposta.
+- Ordem dos primeiros posts (conferir cada passagem antes): 29/12 10h história de Pedro nas águas (Mt 14,28-31); 29/12 20h oração curta da noite; 30/12 10h oração curta da manhã; 30/12 20h história da mulher que tocou o manto (Mc 5,25-34); 31/12 10h história de Zaqueu (Lc 19,1-10); 31/12 20h oração curta de gratidão pelo ano. Alternar os horários evita confundir efeito do formato com efeito do horário. Depois, decidir pelos dados.
