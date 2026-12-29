@@ -37,9 +37,10 @@ night,dawn=fin(night),fin(dawn)
 # colinas e cruz
 S=2; hill=Image.new('RGBA',(W*S,H*S)); d=ImageDraw.Draw(hill); xs=np.arange(0,W+9,8)
 def ridge(f,c): d.polygon([(int(x*S),int(f(x)*S)) for x in xs]+[(W*S,H*S),(0,H*S)],fill=c)
-ridge(lambda x:1590+45*np.sin(x/190+1)+20*np.sin(x/80),P[4]+(255,))
+if FIG!='barco': ridge(lambda x:1590+45*np.sin(x/190+1)+20*np.sin(x/80),P[4]+(255,))
 top=lambda x:1560+((x-540)/540)**2*190+8*np.sin(x/60)
-c=P[5]+(255,); ridge(top,c)
+c=P[5]+(255,)
+if FIG!='barco': ridge(top,c)
 def R_(x0,y0,x1,y1,k): d.rectangle([x0*S,y0*S,x1*S,y1*S],fill=k)
 def P_(pts,k): d.polygon([(x*S,y*S) for x,y in pts],fill=k)
 CH=[]
@@ -52,8 +53,22 @@ elif FIG=='igreja':
 elif FIG=='velas':
     for x,y in((400,1440),(540,1360),(680,1470)):
         R_(x-30,y,x+30,1720,(240,226,196,255)); R_(x+12,y,x+30,1720,(212,190,156,255)); R_(x-2,y-14,x+2,y,(60,40,30,255)); CH.append((x,y-12))
-elif FIG!='montanhas': sys.exit('figura desconhecida')
+elif FIG not in('montanhas','barco'): sys.exit('figura desconhecida')
 hill=hill.resize((W,H),Image.LANCZOS)
+# mar em camadas e barco (figura 'barco'), animados em frame()
+def onda(k,cor):
+    a=Image.new('RGBA',((W+480)*S,520*S)); e=ImageDraw.Draw(a); am,wl=8+7*k,(120,160,240)[k]
+    pt=[(x*S,int((40+am*np.sin(2*np.pi*x/wl)+am*.35*np.sin(4*np.pi*x/wl+k))*S)) for x in range(0,W+489,8)]
+    e.polygon(pt+[((W+480)*S,520*S),(0,520*S)],fill=cor+(255,)); e.line(pt,fill=tuple(min(255,v+46) for v in cor)+(255,),width=4*S)
+    return a.resize((W+480,520),Image.LANCZOS)
+if FIG=='barco':
+    mix=lambda q:tuple(int(P[4][k]*(1-q)+P[5][k]*q) for k in range(3))
+    MAR=[onda(k,mix(q)) for k,q in enumerate((0,.5,1))]
+    BAR=Image.new('RGBA',(400*S,460*S)); e=ImageDraw.Draw(BAR); z=lambda *p:[(x*S,y*S) for x,y in p]
+    e.polygon(z((192,30),(202,30),(202,350),(192,350)),fill=(40,26,24,255))
+    e.polygon(z((206,50),(206,310),(330,310),(290,170)),fill=(244,230,200,255)); e.polygon(z((188,80),(188,310),(96,310)),fill=(222,202,168,255))
+    e.polygon(z((40,335),(200,350),(365,325),(310,425),(95,425)),fill=(58,34,28,255)); e.line(z((40,335),(200,350),(365,325)),fill=(150,96,58,255),width=7*S)
+    BAR=BAR.resize((400,460),Image.LANCZOS)
 g=np.exp(-(np.hypot(*np.mgrid[-24:25,-24:25])/8)**2)
 dot=np.zeros((49,49,4),'uint8'); dot[...,:3]=(255,226,160); dot[...,3]=g*190; dot=Image.fromarray(dot)
 m=np.mgrid[-150:151,-150:151]; q=np.hypot(m[0],m[1])
@@ -98,6 +113,11 @@ ez=lambda v:(lambda u:u*u*(3-2*u))(min(1,max(0,v)))
 def frame(t):
     im=Image.blend(night,dawn,J.get('luz',.5)+(1-J.get('luz',.5))*ez(t/(T*.8))).convert('RGBA')
     im.alpha_composite(hill)
+    if FIG=='barco':
+        for k,(y0,v,wl) in enumerate(((1460,26,120),(1520,-44,160),(1610,70,240))):
+            if k==1:
+                bb=BAR.rotate(5*np.sin(t*1.7),resample=Image.BICUBIC,center=(200,380)); im.alpha_composite(bb,(330,int(1125+12*np.sin(t*2.1))))
+            m_=MAR[k]; x0=int((v*t)%wl); y=int(y0-40+5*np.sin(t*1.5+k)); im.alpha_composite(m_.crop((x0,0,x0+W,min(520,H-y))),(0,y))
     for i,(x,y) in enumerate(CH):
         o=.8+.12*np.sin(t*7+i*2)+.08*np.sin(t*13+i); im.alpha_composite(fade(halo,o),(x-150,y-190))
         h=int(80+8*np.sin(t*6+i*2)); im.alpha_composite(fl.resize((44,h)),(x-22,y-h+4))

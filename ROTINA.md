@@ -10,7 +10,7 @@ Formato do roteiro (`roteiros/AAAA-MM-DD-HH.json`):
       {"texto":"Se você crê, escreva AMÉM."}]}
 
 - cenario: aurora, noite, manha, violeta, esmeralda
-- figura: cruz, igreja, velas, montanhas
+- figura: cruz, igreja, velas, montanhas, barco (mar com ondas e barco animados; para histórias do lago e da pesca)
 - semente: número inteiro, muda estrelas e tom da música
 - Padrão: 3 cenas, 7 a 10 s no total. A primeira cena é o gancho e já aparece inteira no quadro zero.
 - `*palavra*` deixa a palavra dourada. `luz` (0 a 1, padrão 0.5) define a claridade inicial.
