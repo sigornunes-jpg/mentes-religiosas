@@ -6,8 +6,8 @@ G=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fontes/')
 rot,out=sys.argv[1],sys.argv[2]; test=[float(x) for x in sys.argv[3:]]
 J=json.load(open(rot)); C=J['cenas']; CEN=J.get('cenario','aurora'); FIG=J.get('figura','cruz'); SEED=J.get('semente',7)
 for c in C:
-    c.setdefault('rotulo',''); q=len(c['texto'].split()); c.setdefault('t',round(max(3.2,1.6+q*.27),1)); L=len(c['texto'])
-    c.setdefault('tam',108 if L<30 else 96 if L<60 else 84 if L<90 else 74 if L<130 else 64)
+    c.setdefault('rotulo',''); q=len(c['texto'].split()); c.setdefault('t',round(max(1.9,.7+q*.25),1)); L=len(c['texto'].replace('*',''))
+    c.setdefault('tam',132 if L<26 else 116 if L<45 else 98 if L<65 else 84 if L<90 else 74 if L<130 else 64)
 T=sum(c['t'] for c in C); N=round(T*F)
 rng=np.random.default_rng(SEED)
 def font(s,w):
@@ -75,27 +75,28 @@ def sprite(t,f,col,track=0):
             for q in t: dd.text((x,p),q,font=f,fill=c); x+=f.getlength(q)+track
         else: dd.text((p,p),t,font=f,fill=c)
     put(dr,(10,8,30,235)); s=s.filter(ImageFilter.GaussianBlur(10)); put(ImageDraw.Draw(s),col); return s,p,w
-def layout(c):
+def layout(c,gancho=False):
     f=font(c['tam'],600); sp=f.getlength(' '); L=[[]]; w=0
     for k in c['texto'].split():
-        l=f.getlength(k)
+        l=f.getlength(k.replace('*',''))
         if w+l>850 and L[-1]: L.append([]); w=0
         L[-1].append((k,l)); w+=l+sp
     lh=int(c['tam']*1.34); y=690-lh*len(L)/2; I=[]
     if c['rotulo']:
-        s,p,w=sprite(c['rotulo'],font(38,600),(255,206,120,255),5); I.append((s,540-w/2-p,y-95-p,0))
-    n=0; dt=min(.13,(c['t']*.42)/len(c['texto'].split()))
+        s,p,w=sprite(c['rotulo'],font(38,600),(255,206,120,255),5); I.append((s,540-w/2-p,y-95-p,-9 if gancho else 0))
+    n=0; dt=min(.09,(c['t']*.3)/len(c['texto'].split()))
     for l in L:
         x=540-(sum(k[1] for k in l)+sp*(len(l)-1))/2
         for k,wd in l:
-            s,p,_=sprite(k,f,(255,206,120,255) if k.strip('.').isupper() and len(k)>2 else (255,248,232,255))
-            I.append((s,x-p,y-p,.15+n*dt)); x+=wd+sp; n+=1
+            o='*' in k; k=k.replace('*','')
+            s,p,_=sprite(k,f,(255,206,120,255) if o or (k.strip('.,!?').isupper() and len(k)>2) else (255,248,232,255))
+            I.append((s,x-p,y-p,-9 if gancho else .02+n*dt)); x+=wd+sp; n+=1
         y+=lh
     return I
-LY=[layout(c) for c in C]
+LY=[layout(c,i==0) for i,c in enumerate(C)]
 ez=lambda v:(lambda u:u*u*(3-2*u))(min(1,max(0,v)))
 def frame(t):
-    im=Image.blend(night,dawn,.12+.88*ez(t/(T*.85))).convert('RGBA')
+    im=Image.blend(night,dawn,J.get('luz',.5)+(1-J.get('luz',.5))*ez(t/(T*.8))).convert('RGBA')
     im.alpha_composite(hill)
     for i,(x,y) in enumerate(CH):
         o=.8+.12*np.sin(t*7+i*2)+.08*np.sin(t*13+i); im.alpha_composite(fade(halo,o),(x-150,y-190))
@@ -107,11 +108,11 @@ def frame(t):
     b=0
     for i,c in enumerate(C):
         if b<=t<b+c['t']:
-            u=t-b; o=1 if i==len(C)-1 else 1-ez((u-c['t']+.4)/.38)
+            u=t-b; o=1 if i==len(C)-1 else 1-ez((u-c['t']+.2)/.18)
             for s,x,y,s0 in LY[i]:
-                q=ez((u-s0)/.45)*o
+                q=ez((u-s0)/.25)*o
                 if i==0 : q=max(q,0)
-                if q>.01: im.alpha_composite(fade(s,q),(int(x),int(y+(1-ez((u-s0)/.45))*22)))
+                if q>.01: im.alpha_composite(fade(s,q),(int(x),int(y+(1-ez((u-s0)/.25))*22)))
         b+=c['t']
     return im.convert('RGB')
 if test:

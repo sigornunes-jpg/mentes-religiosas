@@ -12,9 +12,13 @@ Formato do roteiro (`roteiros/AAAA-MM-DD-HH.json`):
 - cenario: aurora, noite, manha, violeta, esmeralda
 - figura: cruz, igreja, velas, montanhas
 - semente: número inteiro, muda estrelas e tom da música
-- 4 ou 5 cenas, cada texto com no máximo 110 caracteres. Tempo e tamanho são automáticos. Sem emoji no vídeo.
-- Prévia: `python3 video.py ROTEIRO.json previa.png 2 6 11 16`
+- Padrão: 3 cenas, 7 a 10 s no total. A primeira cena é o gancho e já aparece inteira no quadro zero.
+- `*palavra*` deixa a palavra dourada. `luz` (0 a 1, padrão 0.5) define a claridade inicial.
+- Cada texto com no máximo 110 caracteres. Tempo e tamanho são automáticos. Sem emoji no vídeo.
+- Prévia: `python3 video.py ROTEIRO.json previa.png 0 3 5 8`
 - Vídeo: `python3 video.py ROTEIRO.json videos/AAAA-MM-DD-HH.mp4`
 - Dependências: ffmpeg, numpy, Pillow
 
 Temas em rodízio: salmo, evangelho, oração, santo do dia, reflexão, Nossa Senhora, família, gratidão.
+
+Antes de criar, leia `aprendizados.md` e `metricas.json`.

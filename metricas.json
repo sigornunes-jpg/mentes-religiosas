@@ -1,0 +1,58 @@
+[
+ {
+  "id": "7723006332185431303",
+  "data": "2026-12-24",
+  "dur": 30,
+  "views": 578,
+  "medio_s": 3.87,
+  "completo": 0.021,
+  "ret_1s": 0.67,
+  "ret_3s": 0.27,
+  "curtidas": 31,
+  "coment": 3,
+  "compart": 2,
+  "salvos": 3
+ },
+ {
+  "id": "7723257522546642184",
+  "data": "2026-12-25",
+  "dur": 30,
+  "views": 149,
+  "medio_s": 2.3,
+  "completo": 0,
+  "ret_1s": 0.64,
+  "ret_3s": 0.15,
+  "curtidas": 10,
+  "coment": 0,
+  "compart": 0,
+  "salvos": 1
+ },
+ {
+  "id": "7723987238748491015",
+  "data": "2026-12-27",
+  "dur": 30,
+  "views": 146,
+  "medio_s": 2.27,
+  "completo": 0,
+  "ret_1s": 0.51,
+  "ret_3s": 0.19,
+  "curtidas": 32,
+  "coment": 0,
+  "compart": 0,
+  "salvos": 2
+ },
+ {
+  "id": "7724386482219257096",
+  "data": "2026-12-28",
+  "dur": 20,
+  "views": 188,
+  "medio_s": 3.08,
+  "completo": 0.013,
+  "ret_1s": 0.67,
+  "ret_3s": 0.27,
+  "curtidas": 13,
+  "coment": 0,
+  "compart": 0,
+  "salvos": 0
+ }
+]
