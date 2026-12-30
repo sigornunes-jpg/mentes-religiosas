@@ -53,7 +53,7 @@ elif FIG=='igreja':
 elif FIG=='velas':
     for x,y in((400,1440),(540,1360),(680,1470)):
         R_(x-30,y,x+30,1720,(240,226,196,255)); R_(x+12,y,x+30,1720,(212,190,156,255)); R_(x-2,y-14,x+2,y,(60,40,30,255)); CH.append((x,y-12))
-elif FIG not in('montanhas','barco'): sys.exit('figura desconhecida')
+elif FIG not in('montanhas','barco','manto'): sys.exit('figura desconhecida')
 hill=hill.resize((W,H),Image.LANCZOS)
 # mar em camadas e barco (figura 'barco'), animados em frame()
 def onda(k,cor):
@@ -69,6 +69,20 @@ if FIG=='barco':
     e.polygon(z((206,50),(206,310),(330,310),(290,170)),fill=(244,230,200,255)); e.polygon(z((188,80),(188,310),(96,310)),fill=(222,202,168,255))
     e.polygon(z((40,335),(200,350),(365,325),(310,425),(95,425)),fill=(58,34,28,255)); e.line(z((40,335),(200,350),(365,325)),fill=(150,96,58,255),width=7*S)
     BAR=BAR.resize((400,460),Image.LANCZOS)
+# manto de tecido com franja, balançando ao vento (figura 'manto')
+MW,MH=760,640; my,mx=np.mgrid[0:MH,0:MW].astype(np.float32)
+def manto(t):
+    v=my/MH; off=26*v*np.sin(t*1.9-v*3.2)+10*v*np.sin(t*3.1-v*5)
+    x=mx-off; esq=250-190*v**.8; dr_=640+40*v
+    hem=560+14*np.sin(x/38+t*1.3)+8*np.sin(x/17-t)
+    u=(x-esq)/(dr_-esq); dob=.5+.5*np.sin(u*23+1.2*np.sin(v*4+t*.8)); dob=dob*.75+.25*(.5+.5*np.sin(u*51+v*3))
+    L=.38+.62*dob; L=L*(1.05-.35*np.clip(u,0,1))
+    base=np.array((236,220,190),'f4'); som=np.array((104,74,84),'f4')
+    a=som+(base-som)*L[...,None]
+    fx=(my>hem-58)&(my<hem-34); a[fx]=a[fx]*.35+np.array((214,150,60),'f4')*.65
+    al=np.clip((x-esq)/2,0,1)*np.clip((dr_-x)/2,0,1)*np.clip((hem-my)/2,0,1)*np.clip(my/170,0,1)
+    fr=(my>=hem-2)&(my<hem+44)&((x%17)<7)&(x>esq+4)&(x<dr_-6); a[fr]=(226,168,84); al=np.where(fr,1,al)
+    return Image.fromarray(np.dstack([np.clip(a,0,255),al*255]).astype('uint8'))
 g=np.exp(-(np.hypot(*np.mgrid[-24:25,-24:25])/8)**2)
 dot=np.zeros((49,49,4),'uint8'); dot[...,:3]=(255,226,160); dot[...,3]=g*190; dot=Image.fromarray(dot)
 m=np.mgrid[-150:151,-150:151]; q=np.hypot(m[0],m[1])
@@ -118,6 +132,8 @@ def frame(t):
             if k==1:
                 bb=BAR.rotate(5*np.sin(t*1.7),resample=Image.BICUBIC,center=(200,380)); im.alpha_composite(bb,(330,int(1125+12*np.sin(t*2.1))))
             m_=MAR[k]; x0=int((v*t)%wl); y=int(y0-40+5*np.sin(t*1.5+k)); im.alpha_composite(m_.crop((x0,0,x0+W,min(520,H-y))),(0,y))
+    if FIG=='manto':
+        im.alpha_composite(manto(t),(300,985)); im.alpha_composite(fade(halo,.75+.25*np.sin(t*2.4)),(int(395+30*np.sin(t*1.9-3)),1400))
     for i,(x,y) in enumerate(CH):
         o=.8+.12*np.sin(t*7+i*2)+.08*np.sin(t*13+i); im.alpha_composite(fade(halo,o),(x-150,y-190))
         h=int(80+8*np.sin(t*6+i*2)); im.alpha_composite(fl.resize((44,h)),(x-22,y-h+4))
