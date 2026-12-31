@@ -53,7 +53,7 @@ elif FIG=='igreja':
 elif FIG=='velas':
     for x,y in((400,1440),(540,1360),(680,1470)):
         R_(x-30,y,x+30,1720,(240,226,196,255)); R_(x+12,y,x+30,1720,(212,190,156,255)); R_(x-2,y-14,x+2,y,(60,40,30,255)); CH.append((x,y-12))
-elif FIG not in('montanhas','barco','manto'): sys.exit('figura desconhecida')
+elif FIG not in('montanhas','barco','manto','arvore'): sys.exit('figura desconhecida')
 hill=hill.resize((W,H),Image.LANCZOS)
 # mar em camadas e barco (figura 'barco'), animados em frame()
 def onda(k,cor):
@@ -83,6 +83,29 @@ def manto(t):
     al=np.clip((x-esq)/2,0,1)*np.clip((dr_-x)/2,0,1)*np.clip((hem-my)/2,0,1)*np.clip(my/170,0,1)
     fr=(my>=hem-2)&(my<hem+44)&((x%17)<7)&(x>esq+4)&(x<dr_-6); a[fr]=(226,168,84); al=np.where(fr,1,al)
     return Image.fromarray(np.dstack([np.clip(a,0,255),al*255]).astype('uint8'))
+# árvore com pessoa sentada no galho, copa e folhas ao vento (figura 'arvore')
+if FIG=='arvore':
+    TR=Image.new('RGBA',(W*S,H*S)); e=ImageDraw.Draw(TR); k_=P[5]+(255,)
+    def galho(pts,w0,w1):
+        n_=len(pts)-1
+        for j in range(n_*24):
+            u=j/24; i_=int(u); q_=u-i_; x=pts[i_][0]*(1-q_)+pts[i_+1][0]*q_; y=pts[i_][1]*(1-q_)+pts[i_+1][1]*q_; r_=(w0+(w1-w0)*u/n_)/2
+            e.ellipse([(x-r_)*S,(y-r_)*S,(x+r_)*S,(y+r_)*S],fill=k_)
+    galho([(770,1640),(762,1500),(775,1380),(765,1200)],92,54); galho([(765,1440),(640,1405),(500,1398),(330,1372)],44,16)
+    galho([(772,1330),(860,1240),(930,1170)],40,18); galho([(768,1300),(690,1210),(620,1160)],36,16)
+    # pessoa no galho: cabeça, tronco, braço apontando para a luz, pernas pendentes
+    e.ellipse([(472-23)*S,(1262-23)*S,(472+23)*S,(1262+23)*S],fill=k_)
+    e.polygon([(x*S,y*S) for x,y in((455,1288),(492,1288),(520,1392),(450,1392))],fill=k_)
+    galho([(466,1302),(425,1332),(392,1372)],15,11); galho([(470,1388),(432,1394),(424,1452)],24,14); galho([(500,1390),(462,1398),(456,1462)],24,14)
+    TR=TR.resize((W,H),Image.LANCZOS)
+    rl=np.random.default_rng(SEED+5); COP=[]
+    for j,(cx,cy,rx,ry,q_) in enumerate(((800,1130,250,110,.30),(640,1120,190,90,.22),(950,1180,170,110,.15),(800,1140,230,95,0),(610,1150,150,70,0),(960,1210,140,85,0))):
+        a=Image.new('RGBA',(620,360)); d2=ImageDraw.Draw(a); cor=tuple(int(P[5][z]*(1-q_)+P[4][z]*q_*1.5) for z in range(3))+(255,)
+        for _ in range(260):
+            an,rr=rl.uniform(0,6.283),rl.uniform(0,1)**.5; x,y=310+rx*rr*np.cos(an),180+ry*rr*np.sin(an); w_=rl.uniform(12,30)
+            d2.ellipse([x-w_,y-w_*.7,x+w_,y+w_*.7],fill=cor)
+        COP.append((a,cx-310,cy-180,j))
+    FOL=[(rl.uniform(640,1050),rl.uniform(0,1),rl.uniform(70,130),rl.uniform(0,6.3)) for _ in range(9)]
 g=np.exp(-(np.hypot(*np.mgrid[-24:25,-24:25])/8)**2)
 dot=np.zeros((49,49,4),'uint8'); dot[...,:3]=(255,226,160); dot[...,3]=g*190; dot=Image.fromarray(dot)
 m=np.mgrid[-150:151,-150:151]; q=np.hypot(m[0],m[1])
@@ -132,6 +155,14 @@ def frame(t):
             if k==1:
                 bb=BAR.rotate(5*np.sin(t*1.7),resample=Image.BICUBIC,center=(200,380)); im.alpha_composite(bb,(330,int(1125+12*np.sin(t*2.1))))
             m_=MAR[k]; x0=int((v*t)%wl); y=int(y0-40+5*np.sin(t*1.5+k)); im.alpha_composite(m_.crop((x0,0,x0+W,min(520,H-y))),(0,y))
+    if FIG=='arvore':
+        for a,x,y,j in COP[:3]: im.alpha_composite(a.crop((0,0,min(620,W-int(x+9*np.sin(t*1.8+j))),360)),(int(x+9*np.sin(t*1.8+j)),int(y+4*np.sin(t*2.3+j))))
+        im.alpha_composite(TR)
+        for a,x,y,j in COP[3:]: im.alpha_composite(a.crop((0,0,min(620,W-int(x+14*np.sin(t*2.1+j))),360)),(int(x+14*np.sin(t*2.1+j)),int(y+5*np.sin(t*2.6+j))))
+        dd=ImageDraw.Draw(im)
+        for x,f0,v,ph in FOL:
+            c_=(f0*420+v*t)%420; y=1230+c_; x=x-.2*c_+22*np.sin(t*2.2+ph); w_=9+4*np.sin(t*4+ph)
+            dd.ellipse([x-w_,y-5,x+w_,y+5],fill=P[5]+(255,))
     if FIG=='manto':
         im.alpha_composite(manto(t),(300,985)); im.alpha_composite(fade(halo,.75+.25*np.sin(t*2.4)),(int(395+30*np.sin(t*1.9-3)),1400))
     for i,(x,y) in enumerate(CH):
