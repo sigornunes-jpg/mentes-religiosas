@@ -3,8 +3,8 @@
   "id": "7723006332185431303",
   "data": "2026-12-24",
   "dur": 30,
-  "views": 582,
-  "medio_s": 3.87,
+  "views": 583,
+  "medio_s": 3.86,
   "completo": 0.0212,
   "ret_1s": 0.67,
   "ret_3s": 0.27,
@@ -14,7 +14,7 @@
   "salvos": 3,
   "novos_seg": 1,
   "origem": "dono: Feliz Natal",
-  "lido_em": "2026-12-31 09h20",
+  "lido_em": "2026-12-31 19h25",
   "maduro_24h": true
  },
  {
@@ -32,25 +32,25 @@
   "salvos": 1,
   "novos_seg": 0,
   "origem": "dono: oração para coração cansado",
-  "lido_em": "2026-12-31 09h20",
+  "lido_em": "2026-12-31 19h25",
   "maduro_24h": true
  },
  {
   "id": "7723987238748491015",
   "data": "2026-12-27",
   "dur": 30,
-  "views": 181,
-  "medio_s": 2.74,
-  "completo": 0.0092,
+  "views": 186,
+  "medio_s": 2.78,
+  "completo": 0.009,
   "ret_1s": 0.56,
-  "ret_3s": 0.2,
+  "ret_3s": 0.21,
   "curtidas": 39,
   "coment": 0,
   "compart": 0,
   "salvos": 4,
   "novos_seg": 5,
   "origem": "dono: crucifixo / produto",
-  "lido_em": "2026-12-31 09h20",
+  "lido_em": "2026-12-31 19h25",
   "maduro_24h": true
  },
  {
@@ -68,7 +68,7 @@
   "salvos": 0,
   "novos_seg": 0,
   "origem": "dono: gratidão com pet",
-  "lido_em": "2026-12-31 09h20",
+  "lido_em": "2026-12-31 19h25",
   "maduro_24h": true
  },
  {
@@ -86,7 +86,7 @@
   "salvos": 1,
   "novos_seg": 0,
   "origem": "roteiros/roteiro01.json",
-  "lido_em": "2026-12-31 09h20",
+  "lido_em": "2026-12-31 19h25",
   "maduro_24h": true
  },
  {
@@ -104,7 +104,7 @@
   "compart": 0,
   "salvos": 0,
   "novos_seg": 0,
-  "lido_em": "2026-12-31 09h20",
+  "lido_em": "2026-12-31 19h25",
   "maduro_24h": true
  },
  {
@@ -123,42 +123,60 @@
   "salvos": 2,
   "novos_seg": 0,
   "maduro_24h": true,
-  "lido_em": "2026-12-31 09h20"
+  "lido_em": "2026-12-31 19h25"
  },
  {
   "id": "7725081142742846740",
   "data": "2026-12-30",
   "dur": 8,
   "origem": "roteiros/2026-12-30-10.json",
-  "views": 113,
-  "medio_s": 1.75,
-  "completo": 0.042,
-  "ret_1s": 0.43,
+  "views": 119,
+  "medio_s": 1.74,
+  "completo": 0.0395,
+  "ret_1s": 0.45,
   "ret_3s": 0.13,
   "curtidas": 4,
   "coment": 0,
   "compart": 0,
   "salvos": 0,
   "novos_seg": 0,
-  "lido_em": "2026-12-31 09h20",
-  "maduro_24h": false
+  "lido_em": "2026-12-31 19h25",
+  "maduro_24h": true
  },
  {
   "id": "7725235719307922696",
   "data": "2026-12-30",
   "dur": 12,
   "origem": "roteiros/2026-12-30-20.json",
-  "views": 392,
-  "medio_s": 2.1,
-  "completo": 0.0148,
-  "ret_1s": 0.51,
-  "ret_3s": 0.21,
-  "curtidas": 61,
+  "views": 407,
+  "medio_s": 2.09,
+  "completo": 0.0139,
+  "ret_1s": 0.52,
+  "ret_3s": 0.2,
+  "curtidas": 62,
   "coment": 0,
   "compart": 0,
   "salvos": 1,
   "novos_seg": 0,
-  "lido_em": "2026-12-31 09h20",
+  "lido_em": "2026-12-31 19h25",
   "maduro_24h": false
+ },
+ {
+  "id": "7725452169616428296",
+  "data": "2026-12-31",
+  "dur": 9,
+  "origem": "roteiros/2026-12-31-10.json",
+  "views": 138,
+  "medio_s": 2.34,
+  "completo": 0.0567,
+  "ret_1s": 0.46,
+  "ret_3s": 0.18,
+  "curtidas": 9,
+  "compart": 0,
+  "salvos": 0,
+  "lido_em": "2026-12-31 19h25",
+  "maduro_24h": false,
+  "coment": 0,
+  "novos_seg": 0
  }
 ]
