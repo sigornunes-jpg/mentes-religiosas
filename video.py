@@ -106,6 +106,8 @@ if FIG=='arvore':
             d2.ellipse([x-w_,y-w_*.7,x+w_,y+w_*.7],fill=cor)
         COP.append((a,cx-310,cy-180,j))
     FOL=[(rl.uniform(640,1050),rl.uniform(0,1),rl.uniform(70,130),rl.uniform(0,6.3)) for _ in range(9)]
+if J.get('impacto'):
+    cl=np.zeros((1600,W,4),'uint8'); cl[...,:3]=(255,214,140); cl[...,3]=np.exp(-(np.hypot(xx[:1600]-540,yy[:1600]-800)/300)**2)*230; CLARAO=Image.fromarray(cl)
 g=np.exp(-(np.hypot(*np.mgrid[-24:25,-24:25])/8)**2)
 dot=np.zeros((49,49,4),'uint8'); dot[...,:3]=(255,226,160); dot[...,3]=g*190; dot=Image.fromarray(dot)
 m=np.mgrid[-150:151,-150:151]; q=np.hypot(m[0],m[1])
@@ -172,6 +174,12 @@ def frame(t):
         yy=(y-v*t)%(H+50)-49; xx=x+18*np.sin(t*.6+ph); a=round((.35+.65*(.5+.5*np.sin(t*1.3+ph)))*s,1)
         if a not in dots: dots[a]=fade(dot,a)
         if 0<=xx<W-49 and 0<=yy<H-49: im.alpha_composite(dots[a],(int(xx),int(yy)))
+    # impacto: a câmera se afasta da luz e o gancho assenta no lugar no 1º segundo
+    if J.get('impacto') and t<1.2:
+        v=(1-min(1,t/1.2))**3; z=1+.5*v; cx,cy=540,1480; w_,h_=W/z,H/z; x0=cx-cx/z; y0=cy-cy/z
+        o=.9*v; gl=fade(CLARAO,o) if o>.01 else None
+        if gl: im.alpha_composite(gl,(0,SY-800),(0,0,W,min(1600,H-SY+800)))
+        im=im.resize((W,H),Image.BILINEAR,box=(x0,y0,x0+w_,y0+h_))
     b=0
     for i,c in enumerate(C):
         if b<=t<b+c['t']:
@@ -179,6 +187,9 @@ def frame(t):
             for s,x,y,s0 in LY[i]:
                 q=ez((u-s0)/.25)*o
                 if i==0 : q=max(q,0)
+                if i==0 and J.get('impacto') and u<.7:
+                    k=1+.13*(1-u/.7)**3*np.cos(u*9); s2=s.resize((int(s.width*k),int(s.height*k)),Image.BILINEAR)
+                    im.alpha_composite(fade(s2,q),(max(0,int(540+(x-540)*k)),int(690+(y-690)*k))); continue
                 if q>.01: im.alpha_composite(fade(s,q),(int(x),int(y+(1-ez((u-s0)/.25))*22)))
         b+=c['t']
     return im.convert('RGB')

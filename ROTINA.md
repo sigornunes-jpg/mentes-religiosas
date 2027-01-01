@@ -14,6 +14,7 @@ Formato do roteiro (`roteiros/AAAA-MM-DD-HH.json`):
 - semente: número inteiro, muda estrelas e tom da música
 - Padrão: 3 cenas, 7 a 10 s no total. A primeira cena é o gancho e já aparece inteira no quadro zero.
 - `*palavra*` deixa a palavra dourada. `luz` (0 a 1, padrão 0.5) define a claridade inicial.
+- `impacto` (true, opcional): movimento forte no 1º segundo; a câmera se afasta da luz e o gancho assenta no lugar. Gancho com até 3 linhas.
 - Cada texto com no máximo 110 caracteres. Tempo e tamanho são automáticos. Sem emoji no vídeo.
 - Prévia: `python3 video.py ROTEIRO.json previa.png 0 3 5 8`
 - Vídeo: `python3 video.py ROTEIRO.json videos/AAAA-MM-DD-HH.mp4`
