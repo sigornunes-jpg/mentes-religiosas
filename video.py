@@ -53,6 +53,11 @@ elif FIG=='igreja':
 elif FIG=='velas':
     for x,y in((400,1440),(540,1360),(680,1470)):
         R_(x-30,y,x+30,1720,(240,226,196,255)); R_(x+12,y,x+30,1720,(212,190,156,255)); R_(x-2,y-14,x+2,y,(60,40,30,255)); CH.append((x,y-12))
+elif FIG=='caminho':
+    # estrada que leva à luz e pessoa sentada à beira, de braço erguido; o braço e o pó se movem em frame()
+    est=tuple(min(255,int(v*.35+q*.65)) for v,q in zip(P[5],(226,160,110)))
+    q_=np.linspace(0,1,60); me=540-70*np.sin(q_*np.pi*1.5)*q_**.6; la=7+190*q_**1.7; ys_=1561+360*q_
+    P_(list(zip(me-la,ys_))+list(zip(me+la,ys_))[::-1],est+(255,))
 elif FIG not in('montanhas','barco','manto','arvore'): sys.exit('figura desconhecida')
 hill=hill.resize((W,H),Image.LANCZOS)
 # mar em camadas e barco (figura 'barco'), animados em frame()
@@ -106,6 +111,18 @@ if FIG=='arvore':
             d2.ellipse([x-w_,y-w_*.7,x+w_,y+w_*.7],fill=cor)
         COP.append((a,cx-310,cy-180,j))
     FOL=[(rl.uniform(640,1050),rl.uniform(0,1),rl.uniform(70,130),rl.uniform(0,6.3)) for _ in range(9)]
+if FIG=='caminho':
+    # silhueta com o manto sobre a cabeça; desenhada em coordenadas próprias (420x480)
+    PES=Image.new('RGBA',(420*S,480*S)); e=ImageDraw.Draw(PES); z=lambda *p:[(x*S,y*S) for x,y in p]; k_=tuple(int(v*.55) for v in P[5])+(255,)
+    e.polygon(z((232,128),(262,150),(286,210),(318,300),(346,400),(352,452),(60,452),(54,424),(96,396),(128,344),(168,330),(178,250),(190,180),(206,140)),fill=k_)
+    e.ellipse([172*S,62*S,246*S,146*S],fill=k_); e.polygon(z((200,64),(236,70),(262,110),(276,190),(222,180)),fill=k_)
+    e.ellipse([92*S,322*S,184*S,420*S],fill=k_); e.ellipse([44*S,418*S,112*S,456*S],fill=k_)
+    PES=PES.resize((420,480),Image.LANCZOS)
+    BRA=Image.new('RGBA',(420*S,480*S)); e=ImageDraw.Draw(BRA)
+    for (x0,y0),(x1,y1),w0,w1 in(((206,196),(140,150),34,26),((140,150),(92,66),26,16),((92,66),(80,40),20,13)):
+        for j in range(60):
+            q=j/59; x=x0+(x1-x0)*q; y=y0+(y1-y0)*q; r_=(w0+(w1-w0)*q)/2; e.ellipse([(x-r_)*S,(y-r_)*S,(x+r_)*S,(y+r_)*S],fill=k_)
+    BRA=BRA.resize((420,480),Image.LANCZOS)
 if J.get('impacto'):
     cl=np.zeros((1600,W,4),'uint8'); cl[...,:3]=(255,214,140); cl[...,3]=np.exp(-(np.hypot(xx[:1600]-540,yy[:1600]-800)/300)**2)*230; CLARAO=Image.fromarray(cl)
 g=np.exp(-(np.hypot(*np.mgrid[-24:25,-24:25])/8)**2)
@@ -165,6 +182,8 @@ def frame(t):
         for x,f0,v,ph in FOL:
             c_=(f0*420+v*t)%420; y=1230+c_; x=x-.2*c_+22*np.sin(t*2.2+ph); w_=9+4*np.sin(t*4+ph)
             dd.ellipse([x-w_,y-5,x+w_,y+5],fill=P[5]+(255,))
+    if FIG=='caminho':
+        im.alpha_composite(BRA.rotate(7*np.sin(t*2.6),resample=Image.BICUBIC,center=(206,196)),(640,1240)); im.alpha_composite(PES,(640,1240))
     if FIG=='manto':
         im.alpha_composite(manto(t),(300,985)); im.alpha_composite(fade(halo,.75+.25*np.sin(t*2.4)),(int(395+30*np.sin(t*1.9-3)),1400))
     for i,(x,y) in enumerate(CH):
